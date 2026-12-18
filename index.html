@@ -92,6 +92,12 @@ color:#aaa;
 <input type="number" id="trimEnd" value="10" min="0">
 
 <button onclick="trimVideo()">✂️ Trim Video</button>
+  <h3>🎵 Add Background Music</h3>
+<input type="file" id="musicFile" accept="audio/*">
+<audio id="musicPreview" controls></audio>
+
+<button onclick="playMusic()">▶ Play Music</button>
+<button onclick="stopMusic()">⏹ Stop Music</button>
 <input type="range" id="volume" min="0" max="1" step="0.1" value="1"><div class="tools">
 <button onclick="playVideo()">Play</button>
 <button onclick="pauseVideo()">Pause</button>
@@ -295,6 +301,27 @@ video.ontimeupdate=null;
 alert("Video trim preview complete!");
 }
 };
+  }
+  const music = document.getElementById("musicPreview");
+
+document.getElementById("musicFile").onchange = function(e){
+const file = e.target.files[0];
+if(!file) return;
+
+music.src = URL.createObjectURL(file);
+};
+
+function playMusic(){
+if(!music.src){
+alert("Please select music first");
+return;
+}
+music.play();
+}
+
+function stopMusic(){
+music.pause();
+music.currentTime = 0;
   }
 </script></body>
   </html>
