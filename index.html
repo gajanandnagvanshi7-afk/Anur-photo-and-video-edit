@@ -95,7 +95,13 @@ color:#aaa;
   <h3>🎵 Add Background Music</h3>
 <input type="file" id="musicFile" accept="audio/*">
 <audio id="musicPreview" controls></audio>
+<h3>📝 Add Text on Video</h3>
 
+<input type="text" id="videoText" placeholder="Enter your text">
+
+<button onclick="showVideoText()">Add Text</button>
+
+<div id="textResult" style="color:#00d9ff;font-size:22px;margin:10px"></div>
 <button onclick="playMusic()">▶ Play Music</button>
 <button onclick="stopMusic()">⏹ Stop Music</button>
 <input type="range" id="volume" min="0" max="1" step="0.1" value="1"><div class="tools">
@@ -322,6 +328,17 @@ music.play();
 function stopMusic(){
 music.pause();
 music.currentTime = 0;
+  }
+  function showVideoText(){
+
+let text = document.getElementById("videoText").value;
+
+if(!text){
+alert("Please enter text");
+return;
+}
+
+document.getElementById("textResult").innerText = text;
   }
 </script></body>
   </html>
