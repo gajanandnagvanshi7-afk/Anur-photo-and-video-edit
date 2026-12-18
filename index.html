@@ -104,6 +104,13 @@ color:#aaa;
 <div id="textResult" style="color:#00d9ff;font-size:22px;margin:10px"></div>
 <button onclick="playMusic()">▶ Play Music</button>
 <button onclick="stopMusic()">⏹ Stop Music</button>
+  <h3>🎵 Merge Music With Video</h3>
+
+<button onclick="mergeMusicVideo()">
+🎬 Export Video With Music
+</button>
+
+<p id="mergeStatus"></p>
 <input type="range" id="volume" min="0" max="1" step="0.1" value="1"><div class="tools">
 <button onclick="playVideo()">Play</button>
 <button onclick="pauseVideo()">Pause</button>
@@ -339,6 +346,85 @@ return;
 }
 
 document.getElementById("textResult").innerText = text;
+  }
+  async function mergeMusicVideo(){
+
+const status=document.getElementById("mergeStatus");
+
+if(!video.src || !music.src){
+alert("Please select video and music first");
+return;
+}
+
+if(!window.MediaRecorder || !video.captureStream){
+alert("Browser does not support video export");
+return;
+}
+
+try{
+
+video.pause();
+music.pause();
+
+const audioContext=new AudioContext();
+
+await audioContext.resume();
+
+const musicSource=audioContext.createMediaElementSource(music);
+const musicGain=audioContext.createGain();
+const audioDestination=audioContext.createMediaStreamDestination();
+
+musicGain.gain.value=0.7;
+
+musicSource.connect(musicGain);
+musicGain.connect(audioDestination);
+
+const videoStream=video.captureStream();
+const outputStream=new MediaStream([
+...videoStream.getVideoTracks(),
+...audioDestination.stream.getAudioTracks()
+]);
+
+const recorder=new MediaRecorder(outputStream);
+let chunks=[];
+
+recorder.ondataavailable=e=>{
+if(e.data.size>0) chunks.push(e.data);
+};
+
+recorder.onstop=()=>{
+
+const blob=new Blob(chunks,{type:"video/webm"});
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement("a");
+a.href=url;
+a.download="ANUR-MUSIC-VIDEO.webm";
+a.click();
+
+status.innerText="Export Complete!";
+};
+
+video.currentTime=0;
+music.currentTime=0;
+
+recorder.start();
+
+status.innerText="Exporting Video...";
+
+await music.play();
+await video.play();
+
+video.onended=()=>{
+music.pause();
+if(recorder.state==="recording"){
+recorder.stop();
+}
+};
+
+}catch(error){
+status.innerText="Export failed: "+error.message;
+}
   }
 </script></body>
   </html>
