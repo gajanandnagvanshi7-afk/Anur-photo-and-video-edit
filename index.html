@@ -1,1 +1,187 @@
 
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANUR PHOTO AND VIDEO EDIT</title><style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#101322;
+color:white;
+}
+header{
+background:linear-gradient(120deg,#673bff,#00b9ff);
+padding:28px 12px;
+text-align:center;
+}
+header h1{margin:0;font-size:25px}
+header p{margin-bottom:0}
+nav{
+display:flex;
+justify-content:center;
+gap:10px;
+padding:15px;
+background:#191e32;
+}
+button{
+border:0;
+padding:12px 18px;
+border-radius:9px;
+background:#714bff;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+main{max-width:750px;margin:auto;padding:15px}
+.box{
+background:#1c2238;
+padding:18px;
+margin:15px 0;
+border-radius:15px;
+}
+h2{color:#55caff}
+input{max-width:100%;margin:12px 0}
+canvas,video{
+max-width:100%;
+width:100%;
+border-radius:10px;
+margin-top:12px;
+}
+.tools{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:12px;
+}
+.tools button{flex:1}
+input[type=range]{width:100%}
+footer{
+text-align:center;
+padding:25px;
+color:#aaa;
+}
+</style></head><body><header>
+<h1>ANUR PHOTO AND VIDEO EDIT</h1>
+<p>Free Photo & Video Editing Studio</p>
+</header><nav>
+<button onclick="show('photo')">📸 Photo Edit</button>
+<button onclick="show('video')">🎬 Video Edit</button>
+</nav><main><section id="photo" class="box">
+<h2>📸 Photo Editor</h2><input type="file" id="photoFile" accept="image/*"><canvas id="canvas"></canvas>
+
+<h3>Brightness</h3>
+<input type="range" id="brightness" min="0" max="200" value="100"><h3>Contrast</h3>
+<input type="range" id="contrast" min="0" max="200" value="100"><h3>Grayscale</h3>
+<input type="range" id="gray" min="0" max="100" value="0"><div class="tools">
+<button onclick="rotatePhoto()">Rotate</button>
+<button onclick="resetPhoto()">Reset</button>
+<button onclick="downloadPhoto()">Download Photo</button>
+</div>
+</section><section id="video" class="box" style="display:none">
+<h2>🎬 Video Editor</h2><input type="file" id="videoFile" accept="video/*"><video id="videoPreview" controls></video>
+
+<h3>Video Speed</h3>
+<input type="range" id="speed" min="0.5" max="2" step="0.1" value="1"><h3>Video Volume</h3>
+<input type="range" id="volume" min="0" max="1" step="0.1" value="1"><div class="tools">
+<button onclick="playVideo()">Play</button>
+<button onclick="pauseVideo()">Pause</button>
+<button onclick="downloadVideo()">Download Original Video</button>
+</div><p>Note: Video download अभी original file डाउनलोड करता है। Speed और volume preview के लिए हैं।</p>
+</section></main><footer>
+<p>© 2026 ANUR PHOTO AND VIDEO EDIT</p>
+<p>Free Editing Website</p>
+</footer><script>
+function show(id){
+document.getElementById('photo').style.display='none';
+document.getElementById('video').style.display='none';
+document.getElementById(id).style.display='block';
+}
+
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+let img=new Image();
+let angle=0;
+
+document.getElementById('photoFile').onchange=function(e){
+let file=e.target.files[0];
+if(!file)return;
+img.onload=function(){
+angle=0;
+canvas.width=img.width;
+canvas.height=img.height;
+drawPhoto();
+};
+img.src=URL.createObjectURL(file);
+};
+
+function drawPhoto(){
+if(!img.src)return;
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.save();
+ctx.translate(canvas.width/2,canvas.height/2);
+ctx.rotate(angle*Math.PI/180);
+ctx.filter=
+`brightness(${brightness.value}%) contrast(${contrast.value}%) grayscale(${gray.value}%)`;
+ctx.drawImage(img,-img.width/2,-img.height/2);
+ctx.restore();
+ctx.filter='none';
+}
+
+['brightness','contrast','gray'].forEach(id=>{
+document.getElementById(id).oninput=drawPhoto;
+});
+
+function rotatePhoto(){
+angle+=90;
+drawPhoto();
+}
+
+function resetPhoto(){
+brightness.value=100;
+contrast.value=100;
+gray.value=0;
+angle=0;
+drawPhoto();
+}
+
+function downloadPhoto(){
+if(!img.src)return alert('Please select a photo');
+let a=document.createElement('a');
+a.download='anur-edited-photo.png';
+a.href=canvas.toDataURL('image/png');
+a.click();
+}
+
+const video=document.getElementById('videoPreview');
+let videoURL='';
+
+document.getElementById('videoFile').onchange=function(e){
+let file=e.target.files[0];
+if(!file)return;
+if(videoURL)URL.revokeObjectURL(videoURL);
+videoURL=URL.createObjectURL(file);
+video.src=videoURL;
+};
+
+document.getElementById('speed').oninput=function(){
+video.playbackRate=this.value;
+};
+
+document.getElementById('volume').oninput=function(){
+video.volume=this.value;
+};
+
+function playVideo(){video.play();}
+function pauseVideo(){video.pause();}
+
+function downloadVideo(){
+if(!videoURL)return alert('Please select a video');
+let a=document.createElement('a');
+a.href=videoURL;
+a.download='anur-video';
+a.click();
+}
+</script></body>
+  </html>
