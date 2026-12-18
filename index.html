@@ -11,7 +11,50 @@
 <meta name="robots" content="index, follow">
   <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3342/3342137.png">
 <meta name="theme-color" content="#673bff">
-  <style>
+  <style>.hero{
+text-align:center;
+padding:25px 12px;
+background:linear-gradient(135deg,#24245c,#673bff);
+border-radius:18px;
+margin:15px 0;
+}
+
+.hero h1{
+font-size:27px;
+}
+
+.home-cards{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-top:25px;
+}
+
+.home-card{
+background:#252d4a;
+padding:18px 10px;
+border-radius:15px;
+cursor:pointer;
+}
+
+.home-card span{
+font-size:40px;
+}
+
+.home-card h2{
+font-size:18px;
+}
+
+.home-card p{
+font-size:13px;
+color:#ddd;
+}
+
+@media(max-width:450px){
+.home-cards{
+grid-template-columns:1fr;
+}
+}
 *{box-sizing:border-box}
 body{
 margin:0;
@@ -73,7 +116,26 @@ color:#aaa;
 </style></head><body><header>
 <h1>ANUR PHOTO AND VIDEO EDIT</h1>
 <p>Free Photo & Video Editing Studio</p>
-</header><nav>
+</header>
+ <section class="hero">
+    <h1>Welcome to ANUR EDITOR</h1>
+    <p>Edit Your Photos & Videos Like a Pro</p><div class="home-cards">
+    <div class="home-card" onclick="show('photo')">
+        <span>📸</span>
+        <h2>Photo Editor</h2>
+        <p>Edit photos with filters and effects.</p>
+        <button>Start Editing</button>
+    </div>
+
+    <div class="home-card" onclick="show('video')">
+        <span>🎬</span>
+        <h2>Video Editor</h2>
+        <p>Edit videos and add background music.</p>
+        <button>Start Editing</button>
+    </div>
+</div>
+
+ </section> <nav>
 <button onclick="show('photo')">📸 Photo Edit</button>
 <button onclick="show('video')">🎬 Video Edit</button>
 </nav><main><section id="photo" class="box">
