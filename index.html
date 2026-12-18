@@ -87,6 +87,7 @@ color:#aaa;
 <input type="range" id="volume" min="0" max="1" step="0.1" value="1"><div class="tools">
 <button onclick="playVideo()">Play</button>
 <button onclick="pauseVideo()">Pause</button>
+  <button onclick="exportVideo()">🎬 Export Video</button>
 <button onclick="downloadVideo()">Download Original Video</button>
 </div><p>Note: Video download अभी original file डाउनलोड करता है। Speed और volume preview के लिए हैं।</p>
 </section></main><footer>
@@ -183,5 +184,83 @@ a.href=videoURL;
 a.download='anur-video';
 a.click();
 }
+  async function exportVideo(){
+
+if(!video.src){
+alert("Please select a video");
+return;
+}
+
+if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){
+alert("Your browser does not support video export");
+return;
+}
+
+const exportCanvas=document.createElement("canvas");
+const exportCtx=exportCanvas.getContext("2d");
+
+exportCanvas.width=video.videoWidth;
+exportCanvas.height=video.videoHeight;
+
+const stream=exportCanvas.captureStream(30);
+
+let audioStream;
+
+if(video.captureStream){
+audioStream=video.captureStream();
+audioStream.getAudioTracks().forEach(track=>{
+stream.addTrack(track);
+});
+}
+
+const recorder=new MediaRecorder(stream,{
+mimeType:"video/webm"
+});
+
+let chunks=[];
+
+recorder.ondataavailable=e=>{
+if(e.data.size>0) chunks.push(e.data);
+};
+
+recorder.onstop=()=>{
+const blob=new Blob(chunks,{type:"video/webm"});
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement("a");
+a.href=url;
+a.download="ANUR-EDITED-VIDEO.webm";
+a.click();
+
+URL.revokeObjectURL(url);
+alert("Video Export Complete!");
+};
+
+video.currentTime=0;
+
+await video.play();
+
+function drawFrame(){
+if(video.paused || video.ended) return;
+
+exportCtx.drawImage(
+video,0,0,
+exportCanvas.width,
+exportCanvas.height
+);
+
+requestAnimationFrame(drawFrame);
+}
+
+recorder.start();
+drawFrame();
+
+video.onended=()=>{
+if(recorder.state==="recording"){
+recorder.stop();
+}
+};
+
+  }
 </script></body>
   </html>
